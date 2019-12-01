@@ -5,7 +5,7 @@ Any entry in the following list that doesn't have sub-entries and doesn't link t
 a work in progress and will be created shortly.
 
 * Project
-    * Overview
+    * [Overview](Project-overview)
     * Goals and limitations
     * [Contributing](Contributing)
 * Approach
