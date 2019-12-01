@@ -1,0 +1,19 @@
+# 16-bit extension project
+
+In order to make project maintenance simpler, all documentation for the 16-bit extension will be kept in this wiki.
+Any entry in the following list that doesn't have sub-entries and doesn't link to some other page should be considered
+a work in progress and will be created shortly.
+
+* Project
+    * Overview
+    * Goals and limitations
+    * [Contributing](Contributing)
+* Approach
+    * Basic components
+    * Generic code blocks
+* Branches
+    * [`master` branch: base working branch](Base-working-branch)
+    * `expand-mon-ID` branch: Pokémon index extension
+* Porting
+    * Using tables to extend other IDs
+    * Porting the code to another project
