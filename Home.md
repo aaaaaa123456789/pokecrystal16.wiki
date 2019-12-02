@@ -6,7 +6,7 @@ a work in progress and will be created shortly.
 
 * Project
     * [Overview](Project-overview)
-    * Goals and limitations
+    * [Goals and limitations](Project-goals)
     * [Contributing](Contributing)
 * Approach
     * Basic components
