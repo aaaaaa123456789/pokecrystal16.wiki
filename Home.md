@@ -10,7 +10,7 @@ a work in progress and will be created shortly.
     * [Contributing](Contributing)
 * Approach
     * [Overview](Overview)
-    * Basic components
+    * [Basic components](Basic-components)
     * Generic code blocks
 * Branches
     * [`master` branch: base working branch](Base-working-branch)

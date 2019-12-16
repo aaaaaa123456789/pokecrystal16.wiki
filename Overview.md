@@ -31,4 +31,4 @@ Note: in order to make the documentation clearer, 8-bit IDs and 16-bit indexes a
 their bit widths in it. However, in the actual code, where succintness is more valuable, the terms **ID** and
 **index** will invariably refer to the 8-bit and 16-bit quantities respectively.
 
-[basic-components]: #
+[basic-components]: Basic-components
