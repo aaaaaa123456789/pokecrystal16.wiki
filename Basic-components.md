@@ -12,7 +12,7 @@ In order to achieve this duality of indexes, a conversion table is needed, as we
 out the conversions and populate the table as the game state evolves. The table also needs to be purged of unused
 entries every so often in order to avoid exceeding its capacity. Therefore, the basic components of the system are:
 
-* Conversion table
+* [Conversion table](16-bit-conversion-table)
 * Conversion macro functions
 * Garbage collector
 
