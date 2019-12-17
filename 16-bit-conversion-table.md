@@ -52,7 +52,7 @@ $100 alignment.
 
 Note: there are two kinds of reserved IDs: the ones in the reserved ID list, and the ones at the top of the ID space
 as defined by the minimum reserved index. These kinds are completely different. When the former kind is meant, the
-reserved ID list will be mentioned explicitly; if it isn't mentioned, a "reserved ID" or a "reserved index" refer to
+reserved ID list will be mentioned explicitly; if it isn't mentioned, a "reserved ID" or a "reserved index" refers to
 the latter kind.
 
 ## Declaration and layout
