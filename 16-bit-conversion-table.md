@@ -1,7 +1,9 @@
 # 16-bit conversion table
 
 At the core of the system lies the 16-bit conversion table. This is a data structure containing all of the information
-that the system needs to allocate, manage and convert 8-bit IDs to and from 16-bit indexes.
+that the system needs to allocate, manage and convert 8-bit IDs to and from 16-bit indexes. (Note: as mentioned in the
+[Overview](Overview) page, the term "ID" will be used to refer to the 8-bit quantities, and the term "index" will
+refer to the 16-bit values.)
 
 * [Definition](#definition)
 * [Declaration and layout](#declaration-and-layout)
@@ -22,9 +24,9 @@ defined beforehand, named as follows (where `<TABLE>` represents a common prefix
 * `<TABLE>_ENTRIES`: defines the number of entries in the conversion table; must be between $20 and $FE. Each entry
   can be assigned to a 16-bit index or unassigned; 8-bit IDs will correspond to allocated entries, and will be
   numbered between 1 and this constant's value.
-* `<TABLE>_RESERVED_INDEXES`: defines the number of entries in the reserved ID list. This is a small list that other
-  parts of the code can use to mark certain indexes as "in use" and prevent their garbage collection. Unused entries
-  in this list can be left as zero. If no reserved indexes are wanted, this constant can be set to zero.
+* `<TABLE>_LOCKED_ENTRIES`: defines the number of entries in the locked ID list. This is a small list that other parts
+  of the code can use to mark certain IDs as "in use" and prevent their garbage collection. Unused entries in this
+  list can be left as zero. If no locked IDs are wanted, this constant can be set to zero.
 * `<TABLE>_CACHE_SIZE`: defines the number of entries in the ID cache; this must be either zero or a power of two. If
   there is a cache, whenever a 16-bit index is converted to an 8-bit ID, a hash of the index will be computed (with a
   bit width defined by the cache size), and the corresponding cache entry will be checked first; a cache hit will
@@ -45,15 +47,10 @@ defined beforehand, named as follows (where `<TABLE>` represents a common prefix
   means, for instance, that the index $FFFF will always map to the ID $FF, which allows existing code to continue
   using that value as a sentinel.)
 
-In addition to the constraints mentioned above, the sum of the sizes of the reserved ID list and the recent ID list
-must not be greater than the number of entries, and the sum of these two plus the cache size must not be greater than
-$100. These constraints ensure that the garbage collector will not lock up and that the code can take advantage of the
-$100 alignment.
-
-Note: there are two kinds of reserved IDs: the ones in the reserved ID list, and the ones at the top of the ID space
-as defined by the minimum reserved index. These kinds are completely different. When the former kind is meant, the
-reserved ID list will be mentioned explicitly; if it isn't mentioned, a "reserved ID" or a "reserved index" refers to
-the latter kind.
+In addition to the constraints mentioned above, the sum of the sizes of the locked ID list and the recent ID list must
+not be greater than the number of entries, and the sum of these two plus the cache size must not be greater than $100.
+These constraints ensure that the garbage collector will not lock up and that the code can take advantage of the $100
+alignment.
 
 ## Declaration and layout
 
@@ -77,7 +74,7 @@ The relevant portions of the macro (that is, the actual data declarations) are:
 \1EntriesEnd::
 	ds ___padding
 \1EntryCache:: ds \2_CACHE_SIZE
-\1ReservedIndexes:: ds \2_RESERVED_INDEXES
+\1LockedEntries:: ds \2_LOCKED_ENTRIES
 \1LastAllocated:: ds \2_SAVED_RECENT_INDEXES
 \1End::
 ```
@@ -97,9 +94,7 @@ this count is used to determine whether the table is full and garbage collection
 The last allocated index is an index into the last allocated ID list that points to the most recent one; this list is
 a circular buffer, and so the last allocated index indicates where the head of the list is. (The tail of the list is
 the entry one past the head.) The actual entries of the table will contain a 16-bit little-endian index when they are
-occupied, or zero when they are free. ($0000 is a reserved index and thus never a valid value for an entry.) Note that
-the "reserved indexes" list in the table refers to the reserved ID list protected from garbage collection, not to the
-reserved indexes that are assigned fixed IDs and don't go through the table.
+occupied, or zero when they are free. ($0000 is a reserved index and thus never a valid value for an entry.)
 
 ## Operation
 
@@ -137,10 +132,10 @@ the garbage collector never succeeds, the game will enter an endless loop.)
 
 The garbage collector uses a simple two-pass approach. First it marks IDs in use if they are found in various memory
 locations that contain (or may contain) a valid ID; reserved, invalid and unallocated IDs are ignored by this process.
-(The two lists of IDs in the table itself, namely the reserved and recently allocated ID lists, are also checked by
-this process.) After this is done, every table entry that hasn't been marked in use is freed up, and the free entries
-are recounted to remove any potential damage caused by glitches. This is expected to release at least one ID, enough
-to perform the new allocation.
+(The two lists of IDs in the table itself, namely the locked and recently allocated ID lists, are also checked by this
+process.) After this is done, every table entry that hasn't been marked in use is freed up, and the free entries are
+recounted to remove any potential damage caused by glitches. This is expected to release at least one ID, enough to
+perform the new allocation.
 
 It is also possible to run the garbage collector manually during known idle periods (such as when saving the game) in
 order to make it run less often during active periods. While the garbage collector isn't particularly slow for its
