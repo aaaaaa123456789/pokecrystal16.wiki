@@ -23,7 +23,7 @@ uncover undesirable behaviors.
 If you want to help testing the engine, the following list should serve as a guide:
 
 * Make sure that every part of the game that seems to use indexes works properly. For instance, when testing Pokémon
-  indexes, check every feature where the Pokémon species is relevant — wild and trainerPokémon generation, PC deposits
+  indexes, check every feature where the Pokémon species is relevant — wild and trainer Pokémon generation, PC deposits
   and withdrawals, evolutions, etc.
 * Be aware of the aliasing problem. If an index is incorrectly converted (or not converted at all), it will alias some
   other object. When conversion from 8-bit to 16-bit is forgotten, this will generally be a low index; in the opposite
