@@ -14,6 +14,7 @@ a work in progress and will be created shortly.
     * Generic code blocks
 * Branches
     * [`master` branch: base working branch](Base-working-branch)
+    * `base-components` branch: basic components and building blocks
     * `expand-mon-ID` branch: Pokémon index extension
 * Porting
     * Using tables to extend other IDs
