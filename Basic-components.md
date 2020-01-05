@@ -13,7 +13,7 @@ out the conversions and populate the table as the game state evolves. The table 
 entries every so often in order to avoid exceeding its capacity. Therefore, the basic components of the system are:
 
 * [Conversion table](16-bit-conversion-table)
-* Conversion macro functions
-* Garbage collector
+* [Conversion macro functions](16-bit-conversion-macro-functions)
+* [Garbage collector](Garbage-collector)
 
 Each of these components will be described in its own page.
