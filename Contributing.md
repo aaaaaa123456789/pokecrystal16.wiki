@@ -23,8 +23,8 @@ uncover undesirable behaviors.
 If you want to help testing the engine, the following list should serve as a guide:
 
 * Make sure that every part of the game that seems to use indexes works properly. For instance, when testing Pokémon
-  indexes, check every feature where the Pokémon species is relevant — wild and trainer Pokémon generation, PC deposits
-  and withdrawals, evolutions, etc.
+  indexes, check every feature where the Pokémon species is relevant — wild and trainer Pokémon generation, PC
+  deposits and withdrawals, evolutions, etc.
 * Be aware of the aliasing problem. If an index is incorrectly converted (or not converted at all), it will alias some
   other object. When conversion from 8-bit to 16-bit is forgotten, this will generally be a low index; in the opposite
   case, it can be any index, arising from truncation. Detecting "wrong index" situations (for instance, expecting to
@@ -57,9 +57,9 @@ you have the patch file, upload it somewhere persistent (such as a [GitHub Gist]
 an issue in the main repository with a link to the uploaded patch file. If you just want to make some minor changes,
 you can also simply make an issue and list the changes while linking to the relevant pages.
 
-Markdown files in the wiki are limited to 119 characters per line; try to adhere to this limit when making changes.
+Markdown files in the wiki are limited to 118 characters per line; try to adhere to this limit when making changes.
 Links can be inline or in the footer; however, try to use footer links if the URI is long, so the line length limit
-will not be a problem. If a link is very long, even a footer link will go above 119 characters; this is an acceptable
+will not be a problem. If a link is very long, even a footer link will go above 118 characters; this is an acceptable
 exception to the line length limit. (If you don't know how footer links work, look at the source for existing pages.)
 
 Try to make your text as clear and readable as possible. Ensure that your grammar and spelling are at their best, as
