@@ -11,6 +11,7 @@ IDs available.
 
 * [Definition and requirements](#definition-and-requirements)
 * [Overview](#overview)
+* (WIP)
 
 ## Definition and requirements
 
@@ -42,6 +43,26 @@ until the garbage collector frees up at least one ID. (This implies that the con
 contain all IDs in use and a few extra.)
 
 ## Overview
+
+Given the requirements mentioned above and the expected behavior of the garbage collector, the high-level approach to
+this function is usually like so:
+
+1. Push `de` and `rSVBK`.
+2. Initialize the bitmap and mark locked and recent IDs as in use.
+3. Find IDs in use at several known locations and mark them in use in the bitmap.
+4. Restore `rSVBK`.
+5. Free up all table IDs that weren't marked in use by the previous steps.
+6. Restore `de` and return.
+
+Steps 1, 4 and 6 come directly from the requirement to preserve those two values; `rSVBK` is restored early because
+the macro that frees up table IDs requires `rSVBK` to be set to the table's WRAM bank. The remaining steps will be
+described in subsequent sections, along with the helper macros that can be used to define them.
+
+Note that the garbage collector will require a subfunction to set bits in the bitmap used to track IDs in use. (Almost
+all of the code for this subfunction is identical across all instances of this subfunction; the requirement for a
+different one for each table comes from the initial check for validity of an ID. Since this subfunction is called very
+often while the garbage collector runs and it is quite slow, the performance gain brought by having a separate copy
+for each table is worthwhile.) This subfunction will also be described in a later section.
 
 (WIP)
 
