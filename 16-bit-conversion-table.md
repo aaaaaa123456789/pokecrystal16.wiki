@@ -37,7 +37,7 @@ defined beforehand, named as follows (where `<TABLE>` represents a common prefix
   entry in it; the latest entry in the list will also be used as a starting point to search for free entries when
   attempting to allocate a new ID. The IDs in this circular buffer are protected from garbage collection; this allows
   code which allocates a small number of IDs for a short period of time to use them freely without having to peg them
-  manually by storing them in the reserved ID list.
+  manually by storing them in the locked ID list.
 * `<TABLE>_MINIMUM_RESERVED_INDEX`: determines the smallest ID that will be considered a negative reserved ID; this
   value must be larger than the number of entries in the table, but no larger than $FF. Reserved indexes are small
   non-positive values that are converted automatically and never stored in the conversion table; the corresponding IDs
