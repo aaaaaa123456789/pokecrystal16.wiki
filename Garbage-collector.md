@@ -15,7 +15,7 @@ IDs available.
 * [Bitmap and bit-setting function][set-bit]
 * [Initialization][step2]
 * [Marking IDs in use][step3]
-* (WIP)
+* [Releasing IDs][step5]
 
 ## Definition and requirements
 
@@ -55,7 +55,7 @@ this function is usually like so:
 2. [Initialize the bitmap and mark locked and recent IDs as in use.][step2]
 3. [Find IDs in use at several known locations and mark them in use in the bitmap.][step3]
 4. Restore `rSVBK`.
-5. Free up all table IDs that weren't marked in use by the previous steps.
+5. [Free up all table IDs that weren't marked in use by the previous steps.][step5]
 6. Restore `de` and return.
 
 Steps 1, 4 and 6 come directly from the requirement to preserve those two values; `rSVBK` is restored early because
@@ -132,6 +132,9 @@ and jump to a common bit-setting function, like so:
 	ret
 ```
 
+Either way, the calling convention for this function is the same: it takes an ID in `a`, clobbers all registers but
+`de` and returns nothing.
+
 ## Initialization
 
 Within the garbage collector proper, the first action that is carried out after the initial register preservation is
@@ -151,9 +154,101 @@ collector.
 
 ## Marking IDs in use
 
-(WIP)
+Once the bitmap is initialized, the first pass of the garbage collector consists of finding IDs in use throughout the
+game's memory and marking them in use in the bitmap. This will of course depend heavily on the purpose of the IDs in
+the first place: species IDs and item IDs will be found in different locations, for instance. Therefore, this is the
+one part of the conversion table code that is not standardized for all tables.
+
+In general, since marking the same ID more than once or marking non-table IDs (such as $00) won't have any problematic
+effects, it is recommended to simply mark as in use all IDs found in locations that can potentially hold a valid table
+ID. This might mark in use an ID that really isn't, but as long as there is enough space in the table to free up at
+least one ID, this is not a problem.
+
+Marking an ID in use is as simple as loading it into `a` and calling the bit-setting function. For IDs that exist in
+isolated locations in memory, this is generally the procedure:
+
+```
+	ld a, [wSomeID]
+	call .set_bit
+```
+
+However, IDs are generally found in logical groups that may be large in size, which makes writing code like this
+considerably tedious. It might be tempting to write a simple list of pointers and have the function read through those
+pointers and check them one by one, like so:
+
+```
+	ld de, .pointers
+.loop
+	ld a, [de]
+	inc de
+	ld l, a
+	ld a, [de]
+	ld h, a
+	or l
+	jr z, .done
+	inc de
+	ld a, [hl]
+	call .set_bit
+	jr .loop
+.done
+
+; ...
+
+.pointers
+	dw wFirstID
+	dw wSecondID
+	dw wThirdID
+	dw 0
+```
+
+(Note that an alternate implementation beginning with `ld hl, .pointers` would require preserving `hl` across calls to
+`.set_bit`.)
+
+However, it can be clearly seen that this code will be far slower than its simple, repetitive counterpart. In order to
+favour speed optimizations, a macro is defined to make this repetition easier. This macro, called
+`___conversion_bitmap_check_values`, takes as its arguments the bit-setting function followed by any number of
+addresses, emitting the repetitive (but fast) code seen above for each one of the addresses given, like so:
+
+```
+	___conversion_bitmap_check_values .set_bit, wFirstID, wSecondID, wThirdID
+```
+
+A common special case occurs when there is a series of memory locations containing IDs that are related and evenly
+spaced in memory; for example, this is the case of an array of structures. For this particular case, another macro is
+defined, `___conversion_bitmap_check_structs`, which takes as arguments the address of the first memory location, the
+distance between each memory location (e.g., the length of the structure), the number of memory locations to check
+(e.g., the length of the array of structures) and the bit-setting function. For instance, to mark in use the IDs
+contained in a hypothetical 10-element array called `wData`, where each element is of size `DATA_LENGTH`, the macro
+invocation could look like this:
+
+```
+	___conversion_bitmap_check_structs wData1ID, DATA_LENGTH, 10, .set_bit
+```
+
+(Note that, given the intention to favour speed over size, this macro will still expand to the repetitive check above
+unless the number of IDs to check exceeds a certain threshold; once it does, the macro will expand into a loop,
+although a partially-unrolled one like every other conversion table macro that contains a loop.)
+
+## Releasing IDs
+
+Finally, after all IDs in use have been marked in the bitmap, the remaining ones can be released. Internally, this
+means setting their indexes to zero; an index of zero in the table indicates an available slot. This operation will
+also recount the number of occupied slots (ensuring that the count is accurate) and update it in the corresponding
+location in the conversion table structure.
+
+This step is carried out by the final macro in the function, `___conversion_table_free_unused`, which only takes the
+WRAM label prefix and the constant prefix as arguments, like so:
+
+```
+	___conversion_table_free_unused wSomethingTable, SOMETHING_TABLE
+```
+
+This macro requires that the WRAM bank that was selected when the garbage collector was called is restored, which is
+why that step is executed earlier. After this macro is done, the conversion table will be ready for a new allocation;
+all that is left is restoring `de` and returning to the caller.
 
 [macros]: 16-bit-conversion-macro-functions
 [set-bit]: #bitmap-and-bit-setting-function
 [step2]: #initialization
 [step3]: #marking-ids-in-use
+[step5]: #releasing-ids
