@@ -14,7 +14,7 @@ a work in progress and will be created shortly.
     * [Indirection tables](Indirection-tables)
 * Branches
     * [`master` branch: base working branch](Base-working-branch)
-    * `base-components` branch: basic components and building blocks
+    * [`base-components` branch: basic components and building blocks](Base-components-branch)
     * `expand-mon-ID` branch: Pokémon index extension
 * Porting
     * Using tables to extend other IDs
