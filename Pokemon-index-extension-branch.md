@@ -6,13 +6,13 @@ table created by this branch.
 
 (NOTE: this documentation page is a work in progress. Items below that don't link anywhere haven't been written yet.)
 
-* [Conversion table definition][sec1]
-* [Affected subsystems][sec2]
-* [Map scripting changes][sec3]
-* [Evolutions and learnsets][sec4]
-* [Trainer data][sec5]
-* [Battle Tower][sec6]
-* [Pokédex][sec7]
+* [Conversion table definition][sec01]
+* [Affected subsystems][sec02]
+* [Map scripting changes][sec03]
+* [Evolutions and learnsets][sec04]
+* [Trainer data][sec05]
+* [Battle Tower][sec06]
+* [Pokédex][sec07]
 * Subsystems using full indexes
 * Saving and reloading
 * Indirection tables
@@ -61,10 +61,10 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
     * `BattleCommand_Critical`, `DittoMetalPowder`, `LightBallBoost` and `ThickClubBoost` use 16-bit indexes for their
       checks.
     * `LoadEnemyMon` checks for Unown's and Magikarp's 16-bit indexes now.
-* [Battle Tower trainer data and party validation][sec6]
+* [Battle Tower trainer data and party validation][sec06]
 * Breeding: adapted to use 16-bit indexes all throughout, including when checking for a Ditto, a Togepi or a Nidoran.
 * Bug-Catching Contest: all tables and functions were updated to load and use 16-bit indexes.
-* [Evolutions, learnsets and egg moves][sec4]
+* [Evolutions, learnsets and egg moves][sec04]
 * In-game trades: redesigned the data to contain a 16-bit index for the wanted and given Pokémon, and adapted the
   corresponding functions.
 * Intro sequence: updated to use Wooper's 16-bit index.
@@ -81,14 +81,14 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
     * Surf icon now properly checks for Pikachu's 16-bit index.
 * Player room's decorations: adapted the data table to contain 16-bit species indexes for decorations based on Pokémon
   sprites (by adding a lookup table) and updated the corresponding functions to read from that table.
-* [Pokémon cries, dex entries and footprints][sec7]
+* [Pokémon cries, dex entries and footprints][sec07]
 * Pokémon move screen: updated to check for a valid table ID (instead of an ID no greater than `NUM_POKEMON`) when
   checking for a previous or a next Pokémon in order to display scroll arrows.
 * Pokémon names, pics and palettes: adapted the loader functions to do an ID-to-index conversion.
-* [Map scripts and events][sec3]
+* [Map scripts and events][sec03]
 * Time Capsule: adapted to use 16-bit species indexes in checks, including specific checks for Magnemite and Magneton
   (whose types changed between generations 1 and 2).
-* [Trainer data][sec5]
+* [Trainer data][sec05]
 * Unown's special handling: checks for Unown when displaying or printing a Pokémon's picture, when catching a Pokémon,
   when evolving a Pokémon and when a Pokémon is sent out to battle adapted to check for Unown's 16-bit index.
 * Wild Pokémon: updated all wild Pokémon tables to contain 16-bit indexes and fixed the functions that load wild data
@@ -115,11 +115,11 @@ TODO
 TODO
 
 [home-bank-functions]: 16-bit-conversion-macro-functions#home-call-macros
-[sec1]: #conversion-table-definition
-[sec2]: #affected-subsystems
-[sec3]: #map-scripting-changes
-[sec4]: #evolutions-and-learnsets
-[sec5]: #trainer-data
-[sec6]: #battle-tower
-[sec7]: #pokédex
+[sec01]: #conversion-table-definition
+[sec02]: #affected-subsystems
+[sec03]: #map-scripting-changes
+[sec04]: #evolutions-and-learnsets
+[sec05]: #trainer-data
+[sec06]: #battle-tower
+[sec07]: #pokédex
 [table-params]: 16-bit-conversion-table#definition
