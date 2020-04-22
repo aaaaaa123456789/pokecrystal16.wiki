@@ -96,7 +96,44 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
 
 ## Map scripting changes
 
-TODO
+All scripting commands that accept a Pokémon species as an argument (`checkpoke`, `cry`, `getmonname`, `givepoke`,
+`giveegg`, `loadwildmon` and `pokepic`) were modified to accept a 16-bit argument. These commands will accept a 16-bit
+index directly (and convert to an ID when needed), since their arguments are compile-time constants. (The special
+handling of 0 was kept; if the argument is 0, the script variable is taken as an 8-bit ID and used as the species ID.)
+
+In order to allow scripts to convert 16-bit indexes to 8-bit IDs and handle IDs in the script variable adequately, two
+new scripting commands were introduced, operating on locked IDs. 8 locked IDs were reserved for maps, which are reset
+on map entry (just like the first 8 event flags are), and the new scripting commands operate on these locked IDs.
+Regardless of their effective values in the locked ID enumeration, these locked positions are referred to as 1 through
+8 in map scripts.
+
+The first command, `loadmonindex`, converts a 16-bit species index into an 8-bit ID and loads the corresponding ID
+into the script variable. (This index _can_ be zero, but that would perform a no-op load into the script variable, so
+that only makes sense when the first argument is non-zero.) The first argument to this command is a locked ID position
+(or zero for none), and the second argument is the 16-bit index: if the first argument is non-zero, the scripting
+command will also lock the resulting ID into the specified locked ID position out of the 8 positions reserved for map
+locked IDs. (Remember that a locked ID will not be garbage collected.) Map locked IDs will be released when a new map
+is entered (i.e., before the `MAPCALLBACK_NEWMAP` callback is or would be executed).
+
+The second command, `checkmaplockedmons`, will compare the 8-bit species ID in the script variable against the map's
+currently locked IDs, setting it to the locked ID position that matches the ID contained in it, or zero if none does.
+If the script variable doesn't contain a valid species ID to begin with, it will be set to zero without checking.
+(This prevents accidentally matching a zero against a free locked ID position.) If the script variable matches several
+locked IDs (because the same ID was locked into multiple positions), it will be set to the smallest position that
+matches. This scripting command takes no arguments.
+
+The `loadmonindex` command allows loading a species index into the scripting variable, while also locking it if
+necessary to prevent garbage collection of the corresponding converted ID; it also allows pre-loading indexes into the
+conversion table for faster lookup. Finally, for complex scripts that will later need to match the scripting variable
+against specific species indexes (which would typically just use `ifequal` in the traditional 8-bit model), the
+`checkmaplockedmons` command allows comparing the ID in the scripting variable against all of the species used by the
+map, which will therefore permit the use of `ifequal` or `ifnotequal` (with a locked ID position as their argument).
+
+Several map scripts were adapted to use `loadmonindex`, and there's one case that makes use of `checkmaplockedmons` to
+replace its species comparisons.
+
+Finally, multiple events using custom code were also adapted to use 16-bit indexes properly, converting to and from
+8-bit IDs where necessary.
 
 ## Evolutions and learnsets
 
