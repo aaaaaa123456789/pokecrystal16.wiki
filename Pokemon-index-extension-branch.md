@@ -137,7 +137,20 @@ Finally, multiple events using custom code were also adapted to use 16-bit index
 
 ## Evolutions and learnsets
 
-TODO
+Evolutions were adapted to use 16-bit indexes for the target species. This immediately required rewriting any code
+that relied on the absence of zero bytes in the evolution data, since 16-bit indexes can (and often will) have one of
+their bytes set to zero; a `SkipEvolutions` function was introduced to correctly advance a pointer to the beginning of
+the learnset data.
+
+Determining the base species for any given species, a computation often carried out for breeding purposes, involved
+sequentially scanning all evolution structures to recursively find the prior stage for the current species (a
+recursion that was limited to two iterations, since every Pokémon evolves twice at most). This would be significantly
+more complex to do after the index extensions, and far more inefficient if the species list grew; therefore, a simple
+base species lookup table was introduced for this purpose.
+
+Several miscellaneous bits of code, such as the code that checks whether a Pokémon can evolve using a certain item,
+were also similarly adapted to handle the new format for the evolution data. Egg moves required a simple fix to ensure
+that the 16-bit index is used to load the correct set.
 
 ## Trainer data
 
