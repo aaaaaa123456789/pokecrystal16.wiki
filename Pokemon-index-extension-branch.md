@@ -171,7 +171,23 @@ since the party-loading code already expected a far pointer for each trainer cla
 
 ## Battle Tower
 
-TODO
+The Battle Tower parties were adjusted to contain 16-bit species indexes. This makes the parties' data one byte longer
+than the actual Pokémon data structure, which required the corresponding code fix: the species index is loaded first,
+converted to an 8-bit ID and stored; afterwards, the rest of the data structure is loaded.
+
+The code to generate a Battle Tower party required several modifications. That function checks, for each Pokémon that
+it generates, that its species doesn't match any other species in the party being generated or in the two parties
+previously fought. The first and obvious change was converting the species indexes that the game stores for the two
+previous parties to 16-bit; since those indexes are stored in SRAM specifically for this purpose and not used anywhere
+else in the game, they were kept as 16-bit indexes (without converting to 8-bit IDs) in order to both simplify
+comparisons and avoid taking up entries in the conversion table.
+
+In order to ensure that the selected species aren't invalidated by a garbage collection pass before the battle starts,
+three locked IDs are allocated to the Battle Tower, one for each party member. These IDs are locked in as the party is
+generated, and they are released when the battle is over.
+
+Finally, the code that validates the generated party and overwrites any invalid species with Smeargle was adapted to
+use 16-bit indexes correctly.
 
 ## Pokédex
 
