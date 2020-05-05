@@ -191,7 +191,64 @@ use 16-bit indexes correctly.
 
 ## Pokédex
 
-TODO
+The Pokédex required the largest number of changes for a single feature, since it deals with long lists of species,
+not just single indexes. The Pokédex still works in fundamentally the same way, but it has been upgraded to support
+16-bit indexes all throughout.
+
+The first change was to seen/caught flags. The bitfields themselves didn't need any changes, since they will just grow
+to accomodate for new species. However, the code that accesses those bitfields assumed that the index would be 8-bit
+and zero-based. The functions now correctly handle one-based indexes and IDs (thus removing the need for the decrement
+instructions scattered all throughout the codebase); also, those functions were split into separate functions that
+handle 8-bit IDs and 16-bit indexes (the latter group being suffixed with `Index`). A new function, `CountSetBits16`,
+was introduced to handle population counts for bitfields that may be larger than 255 bits in size, which is now used
+to display the seen and caught counts. Finally, since map scripts expect to handle 8-bit quantities in the script
+variable, the `VAR_DEXSEEN` and `VAR_DEXCAUGHT` variables were adjusted to max out at 255 when read; a new variable
+called `VAR_DEXUNCAUGHT` was introduced to determine the number of species _not_ caught (also maxing out at 255) in
+order to handle situations where a script needs to check for Pokédex completion or near-completion (such as when
+awarding the diploma). The Mystery Gift code also uses this maxing out behavior.
+
+The Pokédex itself needed several adjustments to support 16-bit indexes. Many memory locations were only intended to
+hold an 8-bit value and had to be expanded. In particular, the Pokédex holds a live copy of the list in WRAM, which it
+uses to apply filters when using the search function; this list had to be moved to a higher WRAM bank, since it
+wouldn't have fit after becoming twice as large. The empty space left behind by this list was used to expand the
+remaining variables as needed. The list was placed in the upper unused portion of WRAM bank 5, which has enough
+capacity for 1,407 entries, not including the terminator.
+
+Most changes to the code itself are rather intranscendental codes to the various display functions. The scrolling code
+needed almost a complete rewrite to handle 16-bit offsets. The code that displays species indexes was also updated to
+handle 16-bit indexes, although, since the layout wasn't changed, there is still a limit of 999 because only three
+digits are printed. The function that displays the species' names in the main Pokédex screen was updated to use the
+16-bit index for each entry when retrieving the corresponding name (which it does directly, for performance reasons).
+The functions that determine whether a Pokémon was seen and/or caught and adjust the display accordingly were also
+adapted to use the new 16-bit bitflag-checking functions. Finally, the function that displays the scroll bar was
+rewritten to position it correctly by using the 16-bit list length and scroll offset to calculate how far the list has
+been scrolled down.
+
+The functions that load the Pokédex order listings and do searches also needed some very significant changes. The
+listings themselves were updated to use 16-bit indexes, and the functions that load them required an update to load
+the listings to a higher WRAM bank and to correctly determine which entries should be loaded and where the list ends.
+The search function required a similar update to handle the filtering of the list itself; the code that actually
+performs the check when searching was also updated to use the 16-bit index, using it directly as an offset into the
+base data (instead of going through a conversion and `GetBaseData`) for performance reasons.
+
+A locked ID was allocated to the Pokédex, which is used to lock in the index of the selected species when this index
+is first checked and converted to an 8-bit ID; this is done to ensure that the index is not garbage collected and
+doesn't change while it is still in use by some Pokédex feature. This locked ID is adjusted as necessary and released
+when the Pokédex is closed. This locked ID is also used to lock in Unown's index when using the corresponding mode.
+
+The code that displays entries themselves only needed minimal changes. The only significant change was to the code
+that displays the Pokédex number, which will now convert the 8-bit ID to a 16-bit index and display it correctly; the
+remainder of the code uses 8-bit IDs transparently. The function that actually loads the pointer to the entry to be
+displayed required a similar update to convert the 8-bit ID to a 16-bit index in order to select the correct entry.
+
+Several remaining Pokédex-related functions required minor adjustments to use 16-bit indexes and counts. These were:
+
+* The Pokédex rating function, updated to check the full 16-bit count and compare it against a 16-bit limit in order
+  to display the correct entry;
+* The function that loads a random Pokédex entry for Professor Oak's Pokédex Show radio broadcast, which will now
+  generate a random 12-bit index instead of an 8-bit one when attempting to select a random entry (and will properly
+  use this index to check whether the Pokémon was caught); and
+* The footprint-loading function, updated to use the full 16-bit index when selecting the footprint to load.
 
 [home-bank-functions]: 16-bit-conversion-macro-functions#home-call-macros
 [sec01]: #conversion-table-definition
