@@ -13,9 +13,9 @@ table created by this branch.
 * [Trainer data][sec05]
 * [Battle Tower][sec06]
 * [Pokédex][sec07]
-* Subsystems using full indexes
-* Saving and reloading
-* Indirection tables
+* [Subsystems using full indexes][sec08]
+* [Saving and reloading][sec09]
+* [Indirection tables][sec10]
 
 ## Conversion table definition
 
@@ -250,6 +250,18 @@ Several remaining Pokédex-related functions required minor adjustments to use 1
   use this index to check whether the Pokémon was caught); and
 * The footprint-loading function, updated to use the full 16-bit index when selecting the footprint to load.
 
+## Subsystems using full indexes
+
+TODO
+
+## Saving and reloading
+
+TODO
+
+## Indirection tables
+
+TODO
+
 [home-bank-functions]: 16-bit-conversion-macro-functions#home-call-macros
 [sec01]: #conversion-table-definition
 [sec02]: #affected-subsystems
@@ -258,4 +270,7 @@ Several remaining Pokédex-related functions required minor adjustments to use 1
 [sec05]: #trainer-data
 [sec06]: #battle-tower
 [sec07]: #pokédex
+[sec08]: #subsystems-using-full-indexes
+[sec09]: #saving-and-reloading
+[sec10]: #indirection-tables
 [table-params]: 16-bit-conversion-table#definition
