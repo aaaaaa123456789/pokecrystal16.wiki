@@ -69,6 +69,7 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
   corresponding functions.
 * Intro sequence: updated to use Wooper's 16-bit index.
 * Leftover mobile code: fixed for completeness.
+* [Map scripts and events][sec03]
 * Miscellaneous functions:
     * `IsAPokemon` will now check whether the ID is a valid table ID (or an egg).
     * `MoonBallMultiplier` will properly parse 16-bit species indexes in evolution data. (Also, it now works as
@@ -81,11 +82,11 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
     * Surf icon now properly checks for Pikachu's 16-bit index.
 * Player room's decorations: adapted the data table to contain 16-bit species indexes for decorations based on Pokémon
   sprites (by adding a lookup table) and updated the corresponding functions to read from that table.
-* [Pokémon cries, dex entries and footprints][sec07]
+* [Pokédex entries and footprints][sec07]
+* Pokémon cries: updated to use 16-bit indexes when loading the corresponding cry index.
 * Pokémon move screen: updated to check for a valid table ID (instead of an ID no greater than `NUM_POKEMON`) when
   checking for a previous or a next Pokémon in order to display scroll arrows.
 * Pokémon names, pics and palettes: adapted the loader functions to do an ID-to-index conversion.
-* [Map scripts and events][sec03]
 * Time Capsule: adapted to use 16-bit species indexes in checks, including specific checks for Magnemite and Magneton
   (whose types changed between generations 1 and 2).
 * [Trainer data][sec05]
