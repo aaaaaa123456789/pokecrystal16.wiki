@@ -289,9 +289,28 @@ data that is effectively written to SRAM, the table is included in the checksum,
 
 ## Indirection tables
 
-TODO
+In order to facilitate expanding the number of available species, several [indirection tables][indirection] were
+defined, which allow splitting some long arrays of data into multiple banks. Features that already used far pointers
+did not require indirection tables and were thus left unmodified.
+
+Indirection tables were defined for:
+
+* Base data for each species (this array is the largest offender, containing 32 bytes for each species, which can
+  easily grow larger than a bank as new species are added)
+* Egg move pointers
+* Evolutions and attacks pointers
+
+While it would be possible to simply use far pointers for the last two, given the locality of the existing pointers,
+the indirection table approach avoids increasing the size of each array entry by 50%.
+
+The code that accesses these structures directly (which is typically quite isolated) was adapted to use indirection
+tables instead; this involved in part a rewrite of previously-updated code. The `LoadIndirectPointer` function (as
+well as the related `LoadDoubleIndirectPointer` function) will detect invalid indexes as arguments; since the code
+that was rewritten didn't have any error handlers, none were added, but they could be easily introduced after the
+function calls.
 
 [home-bank-functions]: 16-bit-conversion-macro-functions#home-call-macros
+[indirection]: Indirection-tables
 [sec01]: #conversion-table-definition
 [sec02]: #affected-subsystems
 [sec03]: #map-scripting-changes
