@@ -278,7 +278,14 @@ These subsystems are:
 
 ## Saving and reloading
 
-TODO
+Conversion tables are zero-initialized on game start. However, since much of the game's state uses 8-bit IDs,
+preserving the conversion tables is an important step when saving the game. The species conversion table is thus saved
+alongside the remainder of the game data when the game is saved and reloaded when a savefile is loaded, adding a step
+to the already existing functions that perform the basic save and load operations.
+
+Since the species conversion table is stored in a higher WRAMX bank, it cannot be copied together with the rest of the
+game data. The table is stored and loaded separately next to this data. However, since checksums are computed over the
+data that is effectively written to SRAM, the table is included in the checksum, as it contains critical data.
 
 ## Indirection tables
 
