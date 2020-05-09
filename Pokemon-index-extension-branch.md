@@ -253,7 +253,28 @@ Several remaining Pokédex-related functions required minor adjustments to use 1
 
 ## Subsystems using full indexes
 
-TODO
+Some subsystems within the game have been updated to use 16-bit indexes directly, instead of converting to and from
+8-bit IDs. There are several reasons to do this, but the consequence is that any interaction with these subsystems
+must convert from 8-bit IDs to 16-bit indexes at the point of interaction.
+
+These subsystems are:
+
+* Pokémon PC storage for boxes other than the current one. The PC storage system can store well over 256 Pokémon by
+  itself, which would render any attempt to use 8-bit IDs for it completely impossible. Since there is a clear
+  separation between the current box and the rest of them, the current box uses 8-bit IDs as usual. However, the
+  remaining boxes use full 16-bit indexes. The indexes are written to an array stored at the end of each corresponding
+  SRAM bank; the species ID field in each Pokémon's data is ignored (and may be later repurposed if needed). (The
+  species list in the header is kept intact, since the game uses it to track which slots are free, and to detect eggs.
+  However, for the slots that contain [table IDs][table-operation], those IDs only signal that the slot is taken by a
+  Pokémon (i.e., not an egg); the actual ID stored there is immaterial and not considered in use.) When the current
+  box is switched, the 16-bit indexes for that box are computed and stored, and the conversion table's garbage
+  collector is run (taking advantage of the fact that multiple IDs will have probably been released); afterwards, the
+  16-bit indexes for the new box are converted to 8-bit IDs when the box is loaded.
+* Hall of Fame data. There are enough Hall of Fame parties to fill the conversion table nearly twice over, and the
+  data there is only used when displaying previous Hall of Fame parties when the corresponding feature is accessed
+  through the PC. Therefore, it's simpler to store Pokémon species in the Hall of Fame teams directly as 16-bit
+  indexes; these indexes will be converted to 8-bit IDs as each party member is displayed, but this is not a problem.
+* Previously fought parties in the Battle Tower. These were explained in [the corresponding section][sec06].
 
 ## Saving and reloading
 
@@ -274,4 +295,5 @@ TODO
 [sec08]: #subsystems-using-full-indexes
 [sec09]: #saving-and-reloading
 [sec10]: #indirection-tables
+[table-operation]: 16-bit-conversion-table#operation
 [table-params]: 16-bit-conversion-table#definition
