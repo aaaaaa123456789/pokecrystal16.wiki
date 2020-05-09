@@ -4,8 +4,6 @@ This is the first feature branch of the repository, implementing an actual case 
 IDs are extended to 16 bits, updating the various subsystems that depend on the actual indexes to use the conversion
 table created by this branch.
 
-(NOTE: this documentation page is a work in progress. Items below that don't link anywhere haven't been written yet.)
-
 * [Conversion table definition][sec01]
 * [Affected subsystems][sec02]
 * [Map scripting changes][sec03]
