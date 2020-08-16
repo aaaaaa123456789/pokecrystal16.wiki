@@ -16,6 +16,7 @@ a work in progress and will be created shortly.
     * [`master` branch: base working branch](Base-working-branch)
     * [`base-components` branch: basic components and building blocks](Base-components-branch)
     * [`expand-mon-ID` branch: Pokémon index extension](Pokemon-index-extension-branch)
+    * [`expand-move-ID` branch: Move index extension](Move-index-extension-branch)
 * Porting
     * Using tables to extend other IDs
     * Porting the code to another project
