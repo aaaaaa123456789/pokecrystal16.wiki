@@ -43,7 +43,7 @@ The [home bank functions][home-bank-functions] needed to access this table are d
 The garbage collector will look for valid IDs in the following locations to consider them as "in use":
 
 * Party and currently-selected PC box
-* Opponent trainer's party and linked player's party
+* Opponent trainer's party
 * Roaming Pokémon
 * Pokémon left in the Day-Care
 * Bug-Catching Contest current Pokémon and results
