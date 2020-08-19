@@ -13,7 +13,8 @@ table created by this branch.
 * [Pokédex][sec07]
 * [Subsystems using full indexes][sec08]
 * [Saving and reloading][sec09]
-* [Indirection tables][sec10]
+* [Linking and Time Capsule][sec10]
+* [Indirection tables][sec11]
 
 ## Conversion table definition
 
@@ -67,6 +68,7 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
   corresponding functions.
 * Intro sequence: updated to use Wooper's 16-bit index.
 * Leftover mobile code: fixed for completeness.
+* [Link features and Time Capsule][sec10]
 * [Map scripts and events][sec03]
 * Miscellaneous functions:
     * `IsAPokemon` will now check whether the ID is a valid table ID (or an egg).
@@ -85,8 +87,6 @@ The following subsystems in the game were updated to use 16-bit indexes correctl
 * Pokémon move screen: updated to check for a valid table ID (instead of an ID no greater than `NUM_POKEMON`) when
   checking for a previous or a next Pokémon in order to display scroll arrows.
 * Pokémon names, pics and palettes: adapted the loader functions to do an ID-to-index conversion.
-* Time Capsule: adapted to use 16-bit species indexes in checks, including specific checks for Magnemite and Magneton
-  (whose types changed between generations 1 and 2).
 * [Trainer data][sec05]
 * Unown's special handling: checks for Unown when displaying or printing a Pokémon's picture, when catching a Pokémon,
   when evolving a Pokémon and when a Pokémon is sent out to battle adapted to check for Unown's 16-bit index.
@@ -285,6 +285,42 @@ Since the species conversion table is stored in a higher WRAMX bank, it cannot b
 game data. The table is stored and loaded separately next to this data. However, since checksums are computed over the
 data that is effectively written to SRAM, the table is included in the checksum, as it contains critical data.
 
+## Linking and Time Capsule
+
+Linking requires special consideration, as link features replicate the other side's party in the `wOTPartyMon` buffers
+for further trading or battling. This problem is made more significant by the fact that the game can also link to
+generation 1 games, which don't have any form of 16-bit indexing or indirection table handling. (Linking with other
+generation 2 games that haven't been upgraded is not handled by this branch.)
+
+The Time Capsule code must validate that the party only contains species and moves available in generation 1 before
+the trade is started. (Battling with older generations is not allowed.) These checks were updated to use 16-bit
+species indexes, including the unusual step of comparing whether the species index is less than 152 (lowest index of a
+Pokémon species that didn't exist in generation 1), which will now check the entire 16-bit value. Magnemite and
+Magneton also require some special handling, since their type changed from Electric to Electric/Steel between
+generations; this check now uses the 16-bit index as well.
+
+When linking with a generation 1 game, the party data to be sent must be converted to generation 1 format, and the
+party data that is received from the other side must be converted back from generation 1 format as well. In terms of
+species indexes, the conversion to generation 1 format is rather straightforward: the 16-bit species index (which is
+known at this point to be less than 152) is used as an index into the list of generation 1 indexes; the only change is
+the ID to index conversion to retrieve the actual species index to be later translated into a generation 1 index. The
+reverse conversion is largely unchanged: the only additional step is the extension of the species index into 16 bits
+and its conversion to an 8-bit ID through `GetPokemonIDFromIndex`.
+
+Linking to other generation 2 games (using 16-bit indexes) requires a completely different approach. The data
+structures need no conversion here, since the data uses the same format on both sides. However, the 8-bit IDs
+contained in those structures refer to different conversion tables (since each game has its own table, which is
+dynamically updated as the game progresses); local IDs aren't meaningful on the remote game. A naive approach would be
+to synchronize the conversion tables; this is nearly impossible, since it would require reallocating IDs in use (which
+in turn requires tracking usage of those IDs, nullifying any advantage of the conversion table approach).
+
+Instead, an index list is built, containing all 16-bit species indexes in the party; this index list is exchanged with
+the remote side's list when party data is exchanged. When the remote party and index list are received, the party data
+is adjusted by allocating 8-bit IDs for the received indexes and assigning them to the correct party locations.
+
+Finally, the safety checks that prevent players from using a cheat device to force a traded Pokémon to become a Mew or
+a Celebi were updated to use 16-bit indexes.
+
 ## Indirection tables
 
 In order to facilitate expanding the number of available species, several [indirection tables][indirection] were
@@ -318,6 +354,7 @@ function calls.
 [sec07]: #pokédex
 [sec08]: #subsystems-using-full-indexes
 [sec09]: #saving-and-reloading
-[sec10]: #indirection-tables
+[sec10]: #linking-and-time-capsule
+[sec11]: #indirection-tables
 [table-operation]: 16-bit-conversion-table#operation
 [table-params]: 16-bit-conversion-table#definition
