@@ -319,7 +319,7 @@ the remote side's list when party data is exchanged. When the remote party and i
 is adjusted by allocating 8-bit IDs for the received indexes and assigning them to the correct party locations.
 
 Finally, the safety checks that prevent players from using a cheat device to force a traded Pokémon to become a Mew or
-a Celebi were updated to use 16-bit indexes.
+a Celebi (or perhaps to prevent a rogue trading machine from generating one) were updated to use 16-bit indexes.
 
 ## Indirection tables
 
